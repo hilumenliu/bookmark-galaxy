@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bookmark Galaxy</title>
+  <link rel="icon" type="image/png" href="assets/icon48.png" />
+  <script src="theme-init.js"></script>
+  <link rel="stylesheet" href="newtab.css" />
+</head>
+<body>
+  <canvas id="orbit-canvas"></canvas>
+
+  <main id="star-field" class="star-field" aria-label="Bookmark Starfield"></main>
+
+  <footer class="edge-footer" aria-label="Starfield controls">
+    <nav class="shape-picker-wrap" aria-label="Constellation selector">
+      <button id="shape-prev" class="edge-icon shape-arrow" type="button" aria-label="Previous constellation" title="Previous constellation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+      </button>
+      <button id="shape-current" class="shape-current" type="button" aria-expanded="false" aria-controls="shape-wheel">
+        <span id="shape-current-name"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m8 14 4-4 4 4"/></svg>
+      </button>
+      <button id="shape-next" class="edge-icon shape-arrow" type="button" aria-label="Next constellation" title="Next constellation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <div id="shape-wheel" class="shape-wheel" role="group" aria-label="Select constellation" hidden></div>
+    </nav>
+
+    <aside class="utility-island" aria-label="Time, life countdown and controls">
+      <header id="side-rail" class="island-clock" aria-label="Time and date">
+        <div class="rail-clock">
+          <div id="clock" class="clock-text">00:00</div>
+          <div id="date" class="clock-sub"></div>
+        </div>
+      </header>
+
+      <div class="stats-details">
+        <div id="rail-life" class="rail-life" title="">
+          <div class="life-readout">
+            <span id="life-value" class="life-value">00.00000000</span>
+            <span class="life-unit">yrs</span>
+          </div>
+          <div class="life-track">
+            <div id="life-fill" class="life-fill"></div>
+          </div>
+        </div>
+        <div id="rail-stats" class="rail-stats"></div>
+      </div>
+
+      <div class="rail-footer">
+        <button id="theme-toggle" class="utility-button" type="button" aria-label="Toggle color theme" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-theme-light" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-theme-dark" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+        <button id="auto-shape-toggle" class="auto-shape-toggle utility-button" type="button" aria-pressed="false" aria-label="Auto-rotate constellation" title="Auto-rotate constellation: Off">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 12a8 8 0 0 1-14.7 4.3M4 12a8 8 0 0 1 14.7-4.3"/>
+            <path d="m4 17 1 4 4-2M20 7l-1-4-4 2"/>
+          </svg>
+        </button>
+        <button id="sound-toggle" class="sound-toggle utility-button" type="button" aria-label="Toggle sound" title="Mute sound">
+          <svg class="icon-sound-on" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="icon-sound-off" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="search-trigger" class="search-trigger utility-button" type="button" aria-label="Search bookmarks" title="Search (Ctrl/Cmd+K or /)">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10.8" cy="10.8" r="6.6"/>
+            <path d="m16 16 4 4"/>
+          </svg>
+        </button>
+      </div>
+    </aside>
+  </footer>
+
+  <!-- Spotlight Search -->
+  <div class="search-center">
+    <div class="search-pill">
+      <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <input
+        id="search-input"
+        type="text"
+        placeholder="Search bookmarks or Bing..."
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <kbd id="search-kbd" class="kbd">Esc</kbd>
+    </div>
+  </div>
+
+  <!-- Hover Tooltip -->
+  <div id="tooltip" class="tooltip hidden">
+    <div id="tooltip-title" class="tooltip-title"></div>
+    <div class="tooltip-meta">
+      <span id="tooltip-domain" class="tooltip-domain"></span>
+      <span id="tooltip-heat" class="tooltip-heat"></span>
+    </div>
+    <div id="tooltip-date" class="tooltip-date"></div>
+  </div>
+
+  <!-- Context Menu -->
+  <div id="context-menu" class="context-menu hidden" role="menu">
+    <div class="ctx-header">
+      <span id="ctx-title" class="ctx-title"></span>
+    </div>
+    <button id="ctx-open" class="ctx-item" type="button">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+        <polyline points="15 3 21 3 21 9"></polyline>
+        <line x1="10" y1="14" x2="21" y2="3"></line>
+      </svg>
+      <span>Open in new tab</span>
+    </button>
+    <button id="ctx-copy" class="ctx-item" type="button">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+      </svg>
+      <span>Copy link</span>
+    </button>
+    <button id="ctx-reset" class="ctx-item" type="button">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+        <path d="M3 3v5h5"></path>
+      </svg>
+      <span>Reset position</span>
+    </button>
+    <div class="ctx-divider"></div>
+    <button id="ctx-delete" class="ctx-item is-danger" type="button">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="3 6 5 6 21 6"></polyline>
+        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+      </svg>
+      <span id="ctx-delete-label">Delete bookmark</span>
+    </button>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="newtab.js"></script>
+</body>
+</html>
